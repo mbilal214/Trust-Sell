@@ -191,7 +191,7 @@ export default function Navbar() {
   const router = useRouter();
 
   // State for authentication, search text, filters, and mobile menu.
-  //const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [, setCurrentUser] = useState<User | null>(null);
   const [filters, setFilters] = useState<Filters>({
     location: DEFAULT_LOCATION,
     category: DEFAULT_CATEGORY,

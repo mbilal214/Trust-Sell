@@ -5,6 +5,16 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 
+// Define the user type at the top of the file
+interface User {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phone: string;
+  profilePicture: string;
+  identityDocument: string;
+}
 
 const QRCodeDynamic = dynamic(
   () =>
@@ -172,10 +182,10 @@ export default function SignupPage() {
 
     // Retrieve stored users from localStorage
     const storedUsers = localStorage.getItem("users");
-    const users = storedUsers ? JSON.parse(storedUsers) : [];
+    const users: User[] = storedUsers ? JSON.parse(storedUsers) : [];
 
     // Check if user already exists
-    const existingUser = users.find((user: any) => user.email === email);
+    const existingUser = users.find((user: User) => user.email === email);
     if (existingUser) {
       setDialogTitle("Signup Error");
       setDialogMessage("An account with this email already exists. Please log in instead.");

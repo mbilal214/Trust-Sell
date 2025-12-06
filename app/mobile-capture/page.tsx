@@ -1,12 +1,21 @@
-// File: app/mobile-capture/page.tsx
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+function useSessionIdFromUrl() {
+  const [sessionId, setSessionId] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setSessionId(params.get("sessionId") || "");
+  }, []);
+
+  return sessionId;
+}
 
 export default function MobileCapturePage() {
-  const searchParams = useSearchParams();
-  const sessionId = searchParams.get("sessionId") || "";
+  const sessionId = useSessionIdFromUrl();
   const [imageData, setImageData] = useState("");
   const [uploaded, setUploaded] = useState(false);
 
@@ -21,7 +30,6 @@ export default function MobileCapturePage() {
       canvas.width = 640;
       canvas.height = 480;
       const context = canvas.getContext("2d");
-
       context?.drawImage(video, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/png");
       setImageData(dataUrl);
@@ -32,6 +40,7 @@ export default function MobileCapturePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId, image: dataUrl }),
       });
+
       const data = await res.json();
       if (data.status === "uploaded") {
         setUploaded(true);
@@ -54,7 +63,13 @@ export default function MobileCapturePage() {
       ) : (
         <p className="text-green-600 font-semibold">Uploaded successfully!</p>
       )}
-      {imageData && <img src={imageData} alt="Captured ID" className="mt-4 w-64 mx-auto" />}
+      {imageData && (
+        <img
+          src={imageData}
+          alt="Captured ID"
+          className="mt-4 w-64 mx-auto"
+        />
+      )}
     </div>
   );
 }
